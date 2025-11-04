@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neon Quiz Battle</title>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Orbitron', 'Courier New', monospace;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #00ffff;
+            min-height: 100%;
+            overflow-x: hidden;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        .container {
+            min-height: 100%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .neon-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 0, 255, 0.1) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .app-title {
+            font-size: 3rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff;
+            animation: pulse 2s infinite;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            text-align: center;
+            margin-bottom: 40px;
+            color: #888;
+            opacity: 0.8;
+        }
+
+        @keyframes pulse {
+            0%, 100% { text-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff; }
+            50% { text-shadow: 0 0 30px #00ffff, 0 0 60px #00ffff, 0 0 80px #00ffff; }
+        }
+
+        .card {
+            background: rgba(0, 20, 40, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            width: 100%;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .neon-button {
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 25px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .neon-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 30px rgba(0, 255, 255, 0.8);
+            background: linear-gradient(45deg, #00ffff, #00ccff);
+        }
+
+        .neon-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .neon-input {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00ffff;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1.1rem;
+            color: #00ffff;
+            width: 100%;
+            margin: 10px 0;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .neon-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            border-color: #00ccff;
+        }
+
+        .neon-input::placeholder {
+            color: #666;
+        }
+
+        .room-code {
+            font-size: 2rem;
+            font-weight: bold;
+            text-align: center;
+            color: #ff00ff;
+            text-shadow: 0 0 20px #ff00ff;
+            margin: 20px 0;
+            letter-spacing: 3px;
+        }
+
+        .player-status {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .player {
+            text-align: center;
+            flex: 1;
+        }
+
+        .player.connected {
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .player.waiting {
+            color: #ffff00;
+            text-shadow: 0 0 10px #ffff00;
+        }
+
+        .question-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question-counter {
+            font-size: 1.2rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .timer-container {
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .timer-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff6600;
+            text-shadow: 0 0 20px #ff6600;
+            margin-bottom: 10px;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 4px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff00, #ffff00, #ff0000);
+            transition: width 0.1s linear;
+            border-radius: 4px;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .answer-button {
+            background: rgba(0, 20, 40, 0.6);
+            border: 2px solid #444;
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 1.1rem;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .answer-button:hover {
+            border-color: #00ffff;
+            background: rgba(0, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .answer-button.selected {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.2);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .answer-button.correct {
+            border-color: #00ff00;
+            background: rgba(0, 255, 0, 0.3);
+            animation: correctPulse 0.5s ease;
+        }
+
+        .answer-button.incorrect {
+            border-color: #ff0000;
+            background: rgba(255, 0, 0, 0.3);
+            animation: incorrectShake 0.5s ease;
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes incorrectShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .score-display {
+            display: flex;
+            justify-content: space-between;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        .score-item {
+            text-align: center;
+            flex: 1;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .final-results {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .winner-announcement {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 0 30px currentColor;
+            animation: celebration 1s ease-in-out;
+        }
+
+        .winner {
+            color: #ffd700;
+            text-shadow: 0 0 30px #ffd700;
+        }
+
+        .tie {
+            color: #00ffff;
+            text-shadow: 0 0 30px #00ffff;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 255, 0, 0.9);
+            color: #000;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+            animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards;
+            z-index: 1000;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; transform: translateX(100%); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .loading {
+            text-align: center;
+            color: #888;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .app-title {
+                font-size: 2rem;
+            }
+            
+            .card {
+                margin: 10px;
+                padding: 20px;
+            }
+            
+            .answers-grid {
+                gap: 10px;
+            }
+            
+            .answer-button {
+                padding: 15px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .app-title {
+                font-size: 1.5rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .room-code {
+                font-size: 1.5rem;
+                letter-spacing: 2px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="neon-bg"></div>
+  <div class="container"><!-- Home Screen -->
+   <div id="homeScreen" class="card">
+    <h1 class="app-title" id="appTitle">Neon Quiz Battle</h1>
+    <p class="subtitle" id="welcomeMessage">Enter the ultimate quiz arena</p><input type="text" id="playerName" class="neon-input" placeholder="Enter your name" maxlength="20"> <button id="createRoomBtn" class="neon-button">Create Room</button> <button id="joinRoomBtn" class="neon-button">Join Room</button>
+   </div><!-- Join Room Screen -->
+   <div id="joinScreen" class="card hidden">
+    <h2>Join Quiz Room</h2><input type="text" id="roomCodeInput" class="neon-input" placeholder="Enter room code" maxlength="6"> <button id="joinGameBtn" class="neon-button">Join Game</button> <button id="backToHomeBtn" class="neon-button">Back</button>
+   </div><!-- Waiting Room Screen -->
+   <div id="waitingScreen" class="card hidden">
+    <h2>Quiz Room</h2>
+    <div class="room-code" id="displayRoomCode">
+     ABCD12
+    </div>
+    <div class="player-status">
+     <div class="player connected" id="player1Status">
+      <div>
+       Host
+      </div>
+      <div id="player1Name">
+       Player 1
+      </div>
+     </div>
+     <div class="player waiting" id="player2Status">
+      <div>
+       Player 2
+      </div>
+      <div id="player2Name">
+       Waiting...
+      </div>
+     </div>
+    </div><button id="startQuizBtn" class="neon-button hidden" disabled>Launch Quiz</button>
+    <div id="waitingMessage" class="loading">
+     Waiting for another player to join...
+    </div><button id="leaveRoomBtn" class="neon-button">Leave Room</button>
+   </div><!-- Quiz Screen -->
+   <div id="quizScreen" class="card hidden">
+    <div class="question-header">
+     <div class="question-counter" id="questionCounter">
+      Question 1 of 10
+     </div>
+     <div class="question-text" id="questionText">
+      Loading question...
+     </div>
+    </div>
+    <div class="timer-container">
+     <div class="timer-display" id="timerDisplay">
+      20
+     </div>
+     <div class="timer-bar">
+      <div class="timer-fill" id="timerFill"></div>
+     </div>
+    </div>
+    <div class="answers-grid" id="answersGrid"><!-- Answer buttons will be generated here -->
+    </div>
+    <div class="score-display">
+     <div class="score-item">
+      <div>
+       Your Score
+      </div>
+      <div class="score-value" id="yourScore">
+       0
+      </div>
+     </div>
+     <div class="score-item">
+      <div>
+       Opponent
+      </div>
+      <div class="score-value" id="opponentScore">
+       0
+      </div>
+     </div>
+    </div>
+   </div><!-- Results Screen -->
+   <div id="resultsScreen" class="card hidden">
+    <div class="final-results">
+     <h2>Quiz Complete!</h2>
+     <div class="winner-announcement" id="winnerAnnouncement">
+      You Win!
+     </div>
+     <div class="score-display">
+      <div class="score-item">
+       <div id="finalPlayer1Name">
+        You
+       </div>
+       <div class="score-value" id="finalPlayer1Score">
+        0
+       </div>
+      </div>
+      <div class="score-item">
+       <div id="finalPlayer2Name">
+        Opponent
+       </div>
+       <div class="score-value" id="finalPlayer2Score">
+        0
+       </div>
+      </div>
+     </div><button id="playAgainBtn" class="neon-button">Play Again</button> <button id="homeBtn" class="neon-button">Home</button>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Configuration object
+        const defaultConfig = {
+            app_title: "Neon Quiz Battle",
+            welcome_message: "Enter the ultimate quiz arena",
+            start_button_text: "Launch Quiz",
+            primary_color: "#00ffff",
+            secondary_color: "#ff00ff",
+            background_color: "#0a0a0a",
+            text_color: "#ffffff",
+            accent_color: "#00ff00"
+        };
+
+        // Game state
+        let gameState = {
+            currentScreen: 'home',
+            playerName: '',
+            roomCode: '',
+            isHost: false,
+            currentQuestion: 0,
+            playerScore: 0,
+            opponentScore: 0,
+            hasAnswered: false,
+            timer: null,
+            timeLeft: 20,
+            questions: [],
+            roomData: null
+        };
+
+        // Sample quiz questions
+        const quizQuestions = [
+            {
+                question: "What is the largest planet in our solar system?",
+                answers: ["Earth", "Jupiter", "Saturn", "Neptune"],
+                correct: 1
+            },
+            {
+                question: "Which programming language is known as the 'language of the web'?",
+                answers: ["Python", "Java", "JavaScript", "C++"],
+                correct: 2
+            },
+            {
+                question: "What year was the first iPhone released?",
+                answers: ["2006", "2007", "2008", "2009"],
+                correct: 1
+            },
+            {
+                question: "Which element has the chemical symbol 'Au'?",
+                answers: ["Silver", "Gold", "Aluminum", "Argon"],
+                correct: 1
+            },
+            {
+                question: "What is the capital of Australia?",
+                answers: ["Sydney", "Melbourne", "Canberra", "Perth"],
+                correct: 2
+            },
+            {
+                question: "Which company developed the React JavaScript library?",
+                answers: ["Google", "Microsoft", "Facebook", "Apple"],
+                correct: 2
+            },
+            {
+                question: "What is the smallest unit of matter?",
+                answers: ["Molecule", "Atom", "Electron", "Proton"],
+                correct: 1
+            },
+            {
+                question: "Which planet is known as the 'Red Planet'?",
+                answers: ["Venus", "Mars", "Jupiter", "Saturn"],
+                correct: 1
+            },
+            {
+                question: "What does 'HTTP' stand for?",
+                answers: ["HyperText Transfer Protocol", "High Tech Transfer Protocol", "HyperText Transport Protocol", "High Transfer Text Protocol"],
+                correct: 0
+            },
+            {
+                question: "Which ocean is the largest?",
+                answers: ["Atlantic", "Indian", "Arctic", "Pacific"],
+                correct: 3
+            }
+        ];
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                // Update UI based on room data changes
+                const currentRoomData = data.find(record => record.room_code === gameState.roomCode);
+                if (currentRoomData && gameState.currentScreen === 'waiting') {
+                    updateWaitingRoom(data);
+                } else if (currentRoomData && gameState.currentScreen === 'quiz') {
+                    updateQuizProgress(data);
+                }
+            }
+        };
+
+        // Initialize SDK and app
+        async function initializeApp() {
+            if (window.dataSdk) {
+                const initResult = await window.dataSdk.init(dataHandler);
+                if (!initResult.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+
+            if (window.elementSdk) {
+                await window.elementSdk.init({
+                    defaultConfig,
+                    onConfigChange: async (config) => {
+                        document.getElementById('appTitle').textContent = config.app_title || defaultConfig.app_title;
+                        document.getElementById('welcomeMessage').textContent = config.welcome_message || defaultConfig.welcome_message;
+                        
+                        const startBtn = document.getElementById('startQuizBtn');
+                        if (startBtn) {
+                            startBtn.textContent = config.start_button_text || defaultConfig.start_button_text;
+                        }
+
+                        // Apply colors
+                        const primaryColor = config.primary_color || defaultConfig.primary_color;
+                        const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+                        const backgroundColor = config.background_color || defaultConfig.background_color;
+                        const textColor = config.text_color || defaultConfig.text_color;
+                        const accentColor = config.accent_color || defaultConfig.accent_color;
+
+                        document.documentElement.style.setProperty('--primary-color', primaryColor);
+                        document.documentElement.style.setProperty('--secondary-color', secondaryColor);
+                        document.documentElement.style.setProperty('--background-color', backgroundColor);
+                        document.documentElement.style.setProperty('--text-color', textColor);
+                        document.documentElement.style.setProperty('--accent-color', accentColor);
+
+                        // Update CSS custom properties for dynamic styling
+                        const style = document.createElement('style');
+                        style.textContent = `
+                            .app-title { color: ${primaryColor} !important; text-shadow: 0 0 20px ${primaryColor}, 0 0 40px ${primaryColor} !important; }
+                            .room-code { color: ${secondaryColor} !important; text-shadow: 0 0 20px ${secondaryColor} !important; }
+                            .score-value { color: ${accentColor} !important; text-shadow: 0 0 10px ${accentColor} !important; }
+                            .neon-input { border-color: ${primaryColor} !important; color: ${primaryColor} !important; }
+                            .neon-input:focus { box-shadow: 0 0 20px ${primaryColor}50 !important; }
+                            .card { border-color: ${primaryColor} !important; box-shadow: 0 0 30px ${primaryColor}50 !important; }
+                        `;
+                        document.head.appendChild(style);
+                    },
+                    mapToCapabilities: (config) => ({
+                        recolorables: [
+                            {
+                                get: () => config.primary_color || defaultConfig.primary_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ primary_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.secondary_color || defaultConfig.secondary_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ secondary_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.background_color || defaultConfig.background_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ background_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.text_color || defaultConfig.text_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ text_color: value });
+                                    }
+                                }
+                            },
+                            {
+                                get: () => config.accent_color || defaultConfig.accent_color,
+                                set: (value) => {
+                                    if (window.elementSdk) {
+                                        window.elementSdk.setConfig({ accent_color: value });
+                                    }
+                                }
+                            }
+                        ],
+                        borderables: [],
+                        fontEditable: undefined,
+                        fontSizeable: undefined
+                    }),
+                    mapToEditPanelValues: (config) => new Map([
+                        ["app_title", config.app_title || defaultConfig.app_title],
+                        ["welcome_message", config.welcome_message || defaultConfig.welcome_message],
+                        ["start_button_text", config.start_button_text || defaultConfig.start_button_text]
+                    ])
+                });
+            }
+
+            setupEventListeners();
+            gameState.questions = [...quizQuestions];
+        }
+
+        // Event listeners
+        function setupEventListeners() {
+            document.getElementById('createRoomBtn').addEventListener('click', createRoom);
+            document.getElementById('joinRoomBtn').addEventListener('click', () => showScreen('join'));
+            document.getElementById('joinGameBtn').addEventListener('click', joinRoom);
+            document.getElementById('backToHomeBtn').addEventListener('click', () => showScreen('home'));
+            document.getElementById('startQuizBtn').addEventListener('click', startQuiz);
+            document.getElementById('leaveRoomBtn').addEventListener('click', leaveRoom);
+            document.getElementById('playAgainBtn').addEventListener('click', () => showScreen('home'));
+            document.getElementById('homeBtn').addEventListener('click', () => showScreen('home'));
+
+            // Enter key handlers
+            document.getElementById('playerName').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') createRoom();
+            });
+            document.getElementById('roomCodeInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') joinRoom();
+            });
+        }
+
+        // Screen management
+        function showScreen(screenName) {
+            const screens = ['homeScreen', 'joinScreen', 'waitingScreen', 'quizScreen', 'resultsScreen'];
+            screens.forEach(screen => {
+                document.getElementById(screen).classList.add('hidden');
+            });
+            document.getElementById(screenName + 'Screen').classList.remove('hidden');
+            gameState.currentScreen = screenName;
+        }
+
+        // Room management
+        async function createRoom() {
+            const playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) {
+                showNotification('Please enter your name!');
+                return;
+            }
+
+            gameState.playerName = playerName;
+            gameState.roomCode = generateRoomCode();
+            gameState.isHost = true;
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create({
+                    room_code: gameState.roomCode,
+                    player_name: playerName,
+                    player_role: 'host',
+                    room_status: 'waiting',
+                    current_question: 0,
+                    player_score: 0,
+                    answer_submitted: false,
+                    timestamp: new Date().toISOString()
+                });
+
+                if (!result.isOk) {
+                    showNotification('Failed to create room. Please try again.');
+                    return;
+                }
+            }
+
+            document.getElementById('displayRoomCode').textContent = gameState.roomCode;
+            document.getElementById('player1Name').textContent = playerName;
+            document.getElementById('startQuizBtn').classList.remove('hidden');
+            showScreen('waiting');
+        }
+
+        async function joinRoom() {
+            const playerName = document.getElementById('playerName').value.trim();
+            const roomCode = document.getElementById('roomCodeInput').value.trim().toUpperCase();
+            
+            if (!playerName || !roomCode) {
+                showNotification('Please enter your name and room code!');
+                return;
+            }
+
+            gameState.playerName = playerName;
+            gameState.roomCode = roomCode;
+            gameState.isHost = false;
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create({
+                    room_code: roomCode,
+                    player_name: playerName,
+                    player_role: 'player2',
+                    room_status: 'waiting',
+                    current_question: 0,
+                    player_score: 0,
+                    answer_submitted: false,
+                    timestamp: new Date().toISOString()
+                });
+
+                if (!result.isOk) {
+                    showNotification('Failed to join room. Please check the room code.');
+                    return;
+                }
+            }
+
+            document.getElementById('displayRoomCode').textContent = roomCode;
+            document.getElementById('player2Name').textContent = playerName;
+            showScreen('waiting');
+            showNotification('Player 2 has joined!');
+        }
+
+        async function leaveRoom() {
+            // In a real implementation, we would remove the player from the room
+            showScreen('home');
+            resetGameState();
+        }
+
+        // Quiz management
+        async function startQuiz() {
+            if (!gameState.isHost) return;
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create({
+                    room_code: gameState.roomCode,
+                    player_name: gameState.playerName,
+                    player_role: 'host',
+                    room_status: 'quiz_started',
+                    current_question: 1,
+                    player_score: 0,
+                    answer_submitted: false,
+                    timestamp: new Date().toISOString()
+                });
+            }
+
+            gameState.currentQuestion = 0;
+            showScreen('quiz');
+            loadQuestion();
+            startTimer();
+        }
+
+        function loadQuestion() {
+            if (gameState.currentQuestion >= gameState.questions.length) {
+                endQuiz();
+                return;
+            }
+
+            const question = gameState.questions[gameState.currentQuestion];
+            document.getElementById('questionCounter').textContent = 
+                `Question ${gameState.currentQuestion + 1} of ${gameState.questions.length}`;
+            document.getElementById('questionText').textContent = question.question;
+
+            const answersGrid = document.getElementById('answersGrid');
+            answersGrid.innerHTML = '';
+
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-button';
+                button.textContent = `${String.fromCharCode(65 + index)}. ${answer}`;
+                button.addEventListener('click', () => selectAnswer(index));
+                answersGrid.appendChild(button);
+            });
+
+            gameState.hasAnswered = false;
+            updateScoreDisplay();
+        }
+
+        function selectAnswer(answerIndex) {
+            if (gameState.hasAnswered) return;
+
+            gameState.hasAnswered = true;
+            const question = gameState.questions[gameState.currentQuestion];
+            const buttons = document.querySelectorAll('.answer-button');
+            
+            buttons.forEach((button, index) => {
+                if (index === answerIndex) {
+                    button.classList.add('selected');
+                }
+                button.style.pointerEvents = 'none';
+            });
+
+            // Check if answer is correct
+            if (answerIndex === question.correct) {
+                gameState.playerScore += 100;
+                buttons[answerIndex].classList.add('correct');
+                showNotification('Correct! +100 points');
+            } else {
+                buttons[answerIndex].classList.add('incorrect');
+                buttons[question.correct].classList.add('correct');
+                showNotification('Incorrect!');
+            }
+
+            // Simulate opponent answer (for demo purposes)
+            setTimeout(() => {
+                const opponentCorrect = Math.random() > 0.4; // 60% chance opponent is correct
+                if (opponentCorrect) {
+                    gameState.opponentScore += 100;
+                }
+                updateScoreDisplay();
+                
+                // Move to next question after showing results
+                setTimeout(() => {
+                    gameState.currentQuestion++;
+                    if (gameState.currentQuestion < gameState.questions.length) {
+                        loadQuestion();
+                        startTimer();
+                    } else {
+                        endQuiz();
+                    }
+                }, 2000);
+            }, 1000);
+        }
+
+        function startTimer() {
+            gameState.timeLeft = 20;
+            updateTimerDisplay();
+            
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimerDisplay();
+                
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    if (!gameState.hasAnswered) {
+                        showNotification('Time\'s up!');
+                        // Auto-advance to next question
+                        setTimeout(() => {
+                            gameState.currentQuestion++;
+                            if (gameState.currentQuestion < gameState.questions.length) {
+                                loadQuestion();
+                                startTimer();
+                            } else {
+                                endQuiz();
+                            }
+                        }, 2000);
+                    }
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').textContent = gameState.timeLeft;
+            const percentage = (gameState.timeLeft / 20) * 100;
+            document.getElementById('timerFill').style.width = percentage + '%';
+        }
+
+        function updateScoreDisplay() {
+            document.getElementById('yourScore').textContent = gameState.playerScore;
+            document.getElementById('opponentScore').textContent = gameState.opponentScore;
+        }
+
+        function endQuiz() {
+            clearInterval(gameState.timer);
+            showScreen('results');
+            
+            document.getElementById('finalPlayer1Name').textContent = gameState.playerName;
+            document.getElementById('finalPlayer1Score').textContent = gameState.playerScore;
+            document.getElementById('finalPlayer2Name').textContent = 'Opponent';
+            document.getElementById('finalPlayer2Score').textContent = gameState.opponentScore;
+            
+            const winnerElement = document.getElementById('winnerAnnouncement');
+            if (gameState.playerScore > gameState.opponentScore) {
+                winnerElement.textContent = 'You Win! 🎉';
+                winnerElement.className = 'winner-announcement winner';
+            } else if (gameState.playerScore < gameState.opponentScore) {
+                winnerElement.textContent = 'You Lose! 😔';
+                winnerElement.className = 'winner-announcement';
+            } else {
+                winnerElement.textContent = 'It\'s a Tie! 🤝';
+                winnerElement.className = 'winner-announcement tie';
+            }
+        }
+
+        // Utility functions
+        function generateRoomCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let result = '';
+            for (let i = 0; i < 6; i++) {
+                result += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return result;
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+        }
+
+        function resetGameState() {
+            gameState = {
+                currentScreen: 'home',
+                playerName: '',
+                roomCode: '',
+                isHost: false,
+                currentQuestion: 0,
+                playerScore: 0,
+                opponentScore: 0,
+                hasAnswered: false,
+                timer: null,
+                timeLeft: 20,
+                questions: [...quizQuestions],
+                roomData: null
+            };
+        }
+
+        function updateWaitingRoom(data) {
+            // Update waiting room based on data changes
+            const roomPlayers = data.filter(record => record.room_code === gameState.roomCode);
+            const player2 = roomPlayers.find(record => record.player_role === 'player2');
+            
+            if (player2) {
+                document.getElementById('player2Name').textContent = player2.player_name;
+                document.getElementById('player2Status').classList.remove('waiting');
+                document.getElementById('player2Status').classList.add('connected');
+                document.getElementById('startQuizBtn').disabled = false;
+                document.getElementById('waitingMessage').textContent = 'Ready to start!';
+            }
+        }
+
+        function updateQuizProgress(data) {
+            // Update quiz progress based on data changes
+            // This would handle real-time synchronization in a full implementation
+        }
+
+        // Initialize the app when the page loads
+        document.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9993b63525fd6ed1',t:'MTc2MjI1NTExNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
